@@ -202,4 +202,15 @@ class Contatos
         }
         return $array;
     }
+
+    public function buscarAniversarianteDoDia()
+    {
+        try {
+            $sql = $this->con->conectar()->prepare("SELECT nome FROM contatos WHERE DAY(dt_nasc) = DAY(CURDATE()) AND MONTH(dt_nasc) = MONTH(CURDATE())");
+            $sql->execute();
+            return $sql->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $ex) {
+            echo "ERRO: " . $ex->getMessage();
+        }
+    }
 }

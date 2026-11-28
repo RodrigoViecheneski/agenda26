@@ -1,10 +1,28 @@
 <?php
+session_start();
 include 'classes/contatos.class.php';
+include 'classes/usuarios.class.php';
+
+if (!isset($_SESSION['logado'])) {
+    header('Location: login.php');
+    exit;
+}
+
 $contato = new Contatos();
+$usuario = new Usuarios();
+$usuario->setUsuario($_SESSION['logado']);
+/*$aniversariantes = $contato->buscarAniversarianteDoDia();
+$aniversariantesJson = json_encode($aniversariantes);*/
 ?>
 <h1>Agenda Senac</h1>
+<!--<script src="https://jsdelivr.net"></script>-->
 <hr>
-<button><a href="adicionarContato.php">ADICIONAR</a></button>
+<?php if ($usuario->temPermissao("add")): ?>
+    <button><a href="adicionarContato.php">ADICIONAR</a></button>
+<?php endif; ?>
+<?php if ($usuario->temPermissao("super")): ?>
+    <button><a href="gestaoUsuarios.php">GESTÃO DE USUÁRIOS</a></button>
+<?php endif; ?>
 <button><a href="sair.php">SAIR</a></button>
 <br><br>
 <table border="1" width="100%">
@@ -46,12 +64,31 @@ $contato = new Contatos();
                 </td>
                 <td><?php echo $item['status'] ?></td>
                 <td>
-                    <a href="editarContato.php?id=<?php echo $item['id']; ?>">EDITAR</a>
-                    <a href="excluirContato.php?id=<?php echo $item['id'] ?>" onclick="return confirm('Você tem certeza que quer excluir este contato?')"> | EXCLUIR</a>
+                    <?php if ($usuario->temPermissao("edit")): ?>
+                        <a href="editarContato.php?id=<?php echo $item['id']; ?>">EDITAR</a>
+                    <?php endif; ?>
+                    <?php if ($usuario->temPermissao("del")): ?>
+                        <a href="excluirContato.php?id=<?php echo $item['id'] ?>" onclick="return confirm('Você tem certeza que quer excluir este contato?')"> | EXCLUIR</a>
+                    <?php endif; ?>
                 </td>
             </tr>
         </tbody>
+
     <?php
     endforeach;
     ?>
 </table>
+
+<script>
+    const aniversariantes = <?php echo $aniversariantesJson; ?>;
+    console.log(aniversariantes);
+    if (aniversariantes.length > 0) {
+        const nomes = aniversariantes.map(contato => contato.nome).join('<br>, ');
+        Swal.fire({
+            title: 'Aniversariantes do dia!',
+            html: nomes,
+            icon: 'info',
+            confirmButtonText: 'Oba, vou dar os parabéns!'
+        });
+    }
+</script>
